@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Love You in Every Language</title>
+    <style>
+        @import url('https://googleapis.com');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ff758c, #ff7eb3, #8e44ad, #3498db);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            color: white;
+            text-align: center;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Hearts Background */
+        .hearts-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -10%;
+            color: rgba(255, 255, 255, 0.4);
+            animation: floatUp 6s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Main Card */
+        .card {
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 3rem 2rem;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .phrase {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            min-height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .language {
+            font-size: 1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0.85;
+            margin-bottom: 2rem;
+            transition: opacity 0.4s ease;
+        }
+
+        .fade-out {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        /* Music Button */
+        .music-btn {
+            background: white;
+            color: #ff477e;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .pulse {
+            animation: pulseAnim 1.5s infinite;
+        }
+
+        @keyframes pulseAnim {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-container" id="hearts"></div>
+
+    <div class="card">
+        <div class="phrase" id="phrase">I Love You</div>
+        <div class="language" id="language">English</div>
+        
+        <button class="music-btn pulse" id="playBtn" onclick="toggleMusic()">
+            <span id="btnIcon">🎵</span> <span id="btnText">Play Reel Sound</span>
+        </button>
+    </div>
+
+    <!-- Replace 'reel-sound.mp3' with your downloaded trending audio file -->
+    <audio id="bgMusic" loop>
+        <source src="reel-sound.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const translations = [
+            { text: "I Love You", lang: "English" },
+            { text: "मैं तुमसे प्यार करता हूँ", lang: "Hindi" },
+            { text: "Je t'aime", lang: "French" },
+            { text: "Te Amo", lang: "Spanish" },
+            { text: "사랑해 (Saranghae)", lang: "Korean" },
+            { text: "愛してる (Aishiteru)", lang: "Japanese" },
+            { text: "Ti Amo", lang: "Italian" },
+            { text: "Ich liebe dich", lang: "German" },
+            { text: "أحبك (Uhibbuka)", lang: "Arabic" },
+            { text: "Я тебя люблю", lang: "Russian" },
+            { text: "Eu te amo", lang: "Portuguese" },
+            { text: "我爱你 (Wǒ ài nǐ)", lang: "Mandarin" }
+        ];
+
+        let index = 0;
+        const phraseEl = document.getElementById("phrase");
+        const langEl = document.getElementById("language");
+
+        // Cycle through languages every 2.2 seconds
+        setInterval(() => {
+            phraseEl.classList.add("fade-out");
+            langEl.classList.add("fade-out");
+
+            setTimeout(() => {
+                index = (index + 1) % translations.length;
+                phraseEl.textContent = translations[index].text;
+                langEl.textContent = translations[index].lang;
+
+                phraseEl.classList.remove("fade-out");
+                langEl.classList.remove("fade-out");
+            }, 400);
+        }, 2200);
+
+        // Music Toggle Logic (Browsers block autoplay until user clicks)
+        const music = document.getElementById("bgMusic");
+        const playBtn = document.getElementById("playBtn");
+        const btnText = document.getElementById("btnText");
+        const btnIcon = document.getElementById("btnIcon");
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                music.pause();
+                btnText.textContent = "Play Reel Sound";
+                btnIcon.textContent = "🎵";
+                playBtn.classList.add("pulse");
+            } else {
+                music.play().catch(() => {
+                    alert("Please add an MP3 file named 'reel-sound.mp3' in the same folder!");
+                });
+                btnText.textContent = "Pause Sound";
+                btnIcon.textContent = "⏸️";
+                playBtn.classList.remove("pulse");
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // Generate floating hearts
+        function createHeart() {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.innerHTML = "❤️";
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+            heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+            document.getElementById("hearts").appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+
+        setInterval(createHeart, 400);
+    </script>
+</body>
+</html>
